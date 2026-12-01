@@ -1,9 +1,11 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.Scripting;
 using System.Threading.Tasks;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class RateUsBoot : MonoBehaviour
     {
         [SerializeField] private RateUsPopup _rateUsPopup;
