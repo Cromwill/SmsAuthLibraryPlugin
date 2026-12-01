@@ -76,11 +76,8 @@ namespace Agava.Wink
                 yield return _winkAccessManager.Construct();
                 _winkSignInHandlerUI.StartService(_winkAccessManager, _advertisementBoot.AdvertisementController.InterstitialPlayer);
                 yield return SheetRemoteConfigs.Initialize();
-                yield return _winkAccessManager.TryQuickAccess();
-                yield return _advertisementBoot.Construct(vip: WinkAccessManager.Instance.HasAccess || WinkAccessManager.Instance.HasTempAccess, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName.ToString(), Application.identifier, _preloadService.ActualPlatform, Links.Instance.Privacy);
-                yield return _updateService.Preparing();
 
-                _winkSignInHandlerUI.DownloadRemoteSettings();
+                yield return _updateService.Preparing();
                 _winkSignInHandlerUI.SetRemoteTexts();
 
                 if (_updateService.NeedUpdateApp)
@@ -88,6 +85,11 @@ namespace Agava.Wink
                     _winkSignInHandlerUI.OpenUpdateAppWindow(_updateService.AppLinkInStore);
                     yield break;
                 }
+
+                yield return _winkAccessManager.TryQuickAccess();
+                yield return _advertisementBoot.Construct(vip: WinkAccessManager.Instance.HasAccess || WinkAccessManager.Instance.HasTempAccess, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName.ToString(), Application.identifier, _preloadService.ActualPlatform, Links.Instance.Privacy);
+
+                _winkSignInHandlerUI.DownloadRemoteSettings();
 
                 _signInProcess = StartCoroutine(OnStarted());
                 yield return _signInProcess;
