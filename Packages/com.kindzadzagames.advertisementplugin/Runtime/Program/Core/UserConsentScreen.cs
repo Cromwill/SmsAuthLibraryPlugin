@@ -223,6 +223,9 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #if UNITY_IOS && YANDEX_AD
         private void OpenIosConsentScreen()
         {
+#if UNITY_EDITOR
+            CloseConcern();
+#else
             ATTrackingStatusBinding.RequestAuthorizationTracking();
 
             _coroutine.StartCoroutine(WaitCloseTracking());
@@ -242,5 +245,6 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         private bool DetermineTrackingStatus() => ATTrackingStatusBinding.GetAuthorizationTrackingStatus() == ATTrackingStatusBinding.AuthorizationTrackingStatus.RESTRICTED;
 #endif
-    }
+#endif
+        }
 }
