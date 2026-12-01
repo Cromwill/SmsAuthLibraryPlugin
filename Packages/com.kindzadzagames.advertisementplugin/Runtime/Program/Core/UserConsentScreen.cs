@@ -241,10 +241,10 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 MobileAds.SetUserConsent(approval);
                 CloseConcern();
             }
+#endif
         }
 
         private bool DetermineTrackingStatus() => ATTrackingStatusBinding.GetAuthorizationTrackingStatus() == ATTrackingStatusBinding.AuthorizationTrackingStatus.RESTRICTED;
-#endif
 #endif
         }
 }
