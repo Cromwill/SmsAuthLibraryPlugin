@@ -2,11 +2,13 @@ using System;
 using System.Text;
 using UnityEngine;
 using Newtonsoft.Json;
+using UnityEngine.Scripting;
 using System.Threading.Tasks;
 using UnityEngine.Networking;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class RateUsConfigProvider
     {
         private readonly Store _store;

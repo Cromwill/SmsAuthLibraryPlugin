@@ -1,10 +1,12 @@
 using TMPro;
 using UnityEngine;
 using SmsAuthAPI.Utility;
+using UnityEngine.Scripting;
 using System.Collections.Generic;
 
 namespace Agava.Wink
 {
+    [Preserve]
     public class XmlConfigText : MonoBehaviour
     {
         protected const string LineTransitionPattern = "end";

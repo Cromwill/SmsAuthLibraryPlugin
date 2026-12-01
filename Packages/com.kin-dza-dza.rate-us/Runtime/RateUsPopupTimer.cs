@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class RateUsPopupTimer : MonoBehaviour
     {
         public bool IsExpired { get; private set; }

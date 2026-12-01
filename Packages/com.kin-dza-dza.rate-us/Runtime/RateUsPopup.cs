@@ -2,10 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+using UnityEngine.Scripting;
 using System.Collections.Generic;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class RateUsPopup : MonoBehaviour
     {
         private const float CloseWindowDelay = 3f;

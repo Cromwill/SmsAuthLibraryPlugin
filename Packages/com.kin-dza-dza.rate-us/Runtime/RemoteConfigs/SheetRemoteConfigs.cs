@@ -1,12 +1,13 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using Io.AppMetrica;
 using UnityEngine;
+using System.Collections;
+using UnityEngine.Scripting;
 using UnityEngine.Networking;
+using System.Collections.Generic;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public static class SheetRemoteConfigs
     {
         private const char CellSeporator = '|';

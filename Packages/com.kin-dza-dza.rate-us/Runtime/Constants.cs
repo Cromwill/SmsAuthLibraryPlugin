@@ -1,5 +1,8 @@
+using UnityEngine.Scripting;
+
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class Constants
     {
         public const string ControllerName = "RateUs";

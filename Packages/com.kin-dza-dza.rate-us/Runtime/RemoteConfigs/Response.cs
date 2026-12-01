@@ -1,7 +1,10 @@
+using System;
+using UnityEngine.Scripting;
 using static UnityEngine.Networking.UnityWebRequest;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve, Serializable]
     public class Response
     {
         public Response(Result statusCode, string reasonPhrase, string body, bool isBase64Encoded)

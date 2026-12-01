@@ -1,9 +1,11 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Scripting;
 using System.Collections.Generic;
 
 namespace KinDzaDza.RateUs
 {
+    [Preserve]
     public class XmlConfigText : MonoBehaviour
     {
         protected const string LineTransitionPattern = "end";
