@@ -162,7 +162,7 @@ namespace Agava.Wink
 
             _signInProcess = null;
 
-            if(WinkAccessManager.Instance.HasAccess == false && WinkAccessManager.Instance.HasTempAccess == false)
+            if(WinkAccessManager.Instance.HasAccess == false && WinkAccessManager.Instance.HasTempAccess == false && _advertisementBoot.IsPluginAvailable)
                 AdvertisementController.Instance?.StartInterstitialTimer();
         }
 
