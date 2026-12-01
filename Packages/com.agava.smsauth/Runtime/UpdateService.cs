@@ -38,6 +38,7 @@ namespace Agava.Wink
             {
                 app_id = Application.identifier,
                 store_id = _storeName.ToString(),
+                platform = ""
             });
 
             var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo(json);
