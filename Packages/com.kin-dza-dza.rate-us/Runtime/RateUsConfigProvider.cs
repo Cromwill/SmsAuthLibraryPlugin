@@ -28,11 +28,12 @@ namespace KinDzaDza.RateUs
                 return _config;
             }
 
-            Debug.Log($"[{nameof(RateUsConfigProvider)}]app_id: {Application.identifier.ToLower()}, store_id: {_store}");
+            Debug.Log($"[{nameof(RateUsConfigProvider)}] app_id: {Application.identifier.ToLower()}, store_id: {_store}");
 
-            string url = $"https://{_serverPath}/api/{Constants.ControllerName}/{Application.identifier.ToLower()}/{_store}";
+            string json = JsonConvert.SerializeObject(new {app_id = Application.identifier, store_id = _store.ToString(), platform = "" });
+            string url = $"https://{_serverPath}/api/{Constants.ControllerName}/{Constants.RateUsConfigName}";
 
-            using (UnityWebRequest webRequest = CreateWebRequest(url, UnityWebRequest.kHttpVerbGET, timeOut: true))
+            using (UnityWebRequest webRequest = CreateWebRequest(url, UnityWebRequest.kHttpVerbPOST, uploadBody: json))
             {
                 webRequest.SendWebRequest();
 
@@ -55,7 +56,7 @@ namespace KinDzaDza.RateUs
         {
             string url = $"https://{_serverPath}/api/remoteconfig/getremote-table/";
 
-            using (UnityWebRequest webRequest = CreateWebRequest(url, UnityWebRequest.kHttpVerbPOST, timeOut: true))
+            using (UnityWebRequest webRequest = CreateWebRequest(url, UnityWebRequest.kHttpVerbPOST))
             {
                 webRequest.SendWebRequest();
 
