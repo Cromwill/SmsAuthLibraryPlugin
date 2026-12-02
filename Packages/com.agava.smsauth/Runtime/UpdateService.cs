@@ -34,7 +34,8 @@ namespace Agava.Wink
 
         public async void GetUpdateAppInfo()
         {
-            var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo(Application.identifier, _storeName.ToString());
+            AppData newData = new() { app_id = Application.identifier, store_id = _storeName.ToString(), platform = "" };
+            var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo("UpdateApp", "get-update-config", newData);
 
             if (updateInfoResponse.statusCode == UnityWebRequest.Result.Success)
             {

@@ -206,17 +206,17 @@ namespace SmsAuthAPI.Program
             }
         }
 
-        public async Task<Response> GetUpdatePopupInfo(string apiName, string key)
+        public async Task<Response> GetUpdatePopupInfo(Request request)
         {
-            string path = $"{GetHttpPath(apiName, apiData: key, api: true)}";
+            string path = $"{GetHttpPath(request.apiName)}";
             OnTryConnecting(path);
 
-            using (UnityWebRequest webRequest = CreateWebRequest(path, RequestType.GET))
+            using (UnityWebRequest webRequest = CreateWebRequest(path, RequestType.POST, uploadBody: request.body))
             {
                 webRequest.SendWebRequest();
 
                 await WaitProccessing(webRequest);
-                TryShowRequestInfo(webRequest, apiName);
+                TryShowRequestInfo(webRequest, request.apiName);
 
                 string body = webRequest.downloadHandler.text;
                 return new Response(webRequest.result, webRequest.result.ToString(), body, false);
