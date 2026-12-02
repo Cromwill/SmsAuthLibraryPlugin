@@ -1,9 +1,9 @@
 using UnityEngine;
 using SmsAuthAPI.DTO;
 using Newtonsoft.Json;
+using System.Collections;
 using AdsAppView.Utility;
 using SmsAuthAPI.Program;
-using System.Collections;
 using UnityEngine.Scripting;
 using UnityEngine.Networking;
 
@@ -34,14 +34,7 @@ namespace Agava.Wink
 
         public async void GetUpdateAppInfo()
         {
-            string json = JsonConvert.SerializeObject(new UpdateAppInfo
-            {
-                app_id = Application.identifier,
-                store_id = _storeName.ToString(),
-                platform = ""
-            });
-
-            var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo(json);
+            var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo(Application.identifier, _storeName.ToString());
 
             if (updateInfoResponse.statusCode == UnityWebRequest.Result.Success)
             {

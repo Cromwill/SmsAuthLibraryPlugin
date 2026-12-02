@@ -28,39 +28,27 @@ namespace KinDzaDza.RateUs
                 return _config;
             }
 
-            string json = JsonConvert.SerializeObject(new
+            Debug.Log($"[{nameof(RateUsConfigProvider)}]app_id: {Application.identifier.ToLower()}, store_id: {_store}");
+
+            string url = $"https://{_serverPath}/api/{Constants.ControllerName}/{Application.identifier.ToLower()}/{_store}";
+
+            using (UnityWebRequest webRequest = CreateWebRequest(url, UnityWebRequest.kHttpVerbGET, timeOut: true))
             {
-                app_id = Application.identifier,
-                store_id = _store.ToString(),
-                platform = "",
-            });
+                webRequest.SendWebRequest();
 
-            Debug.Log($"[{nameof(RateUsConfigProvider)}]app_id: {Application.identifier}, store_id: {_store}");
+                await WaitProccessing(webRequest);
+                TryShowRequestInfo(webRequest, $"{Constants.ControllerName}/{Application.identifier.ToLower()}/{_store}");
 
-            string url = $"https://{_serverPath}/api/{Constants.ControllerName}/{Constants.RateUsConfigName}";
-            byte[] payload = Encoding.UTF8.GetBytes(json);
-            UploadHandlerRaw upload = new UploadHandlerRaw(payload) { contentType = "application/json" };
-            using UnityWebRequest request = new UnityWebRequest(url, UnityWebRequest.kHttpVerbGET, new DownloadHandlerBuffer(), upload);
+                if (webRequest.result != UnityWebRequest.Result.Success || string.IsNullOrEmpty(webRequest.downloadHandler.text))
+                {
+                    Debug.LogError($"[{nameof(RateUsConfigProvider)}]: Fail to receive {Constants.RateUsConfigName}: {webRequest.responseCode} {webRequest.error} {webRequest.downloadHandler.text}");
+                    return null;
+                }
 
-            request.SetRequestHeader("Content-Type", "application/json");
-            request.SetRequestHeader("Accept", "application/json");
-            request.timeout = 59;
-            request.SendWebRequest();
+                _config = JsonConvert.DeserializeObject<RateUsConfig>(webRequest.downloadHandler.text);
 
-            while (request.result == UnityWebRequest.Result.InProgress)
-            {
-                await Task.Yield();
+                return _config;
             }
-
-            if (request.result != UnityWebRequest.Result.Success || string.IsNullOrEmpty(request.downloadHandler.text))
-            {
-                Debug.LogError($"[{nameof(RateUsConfigProvider)}]: Fail to receive {Constants.RateUsConfigName}: {request.responseCode} {request.error} {request.downloadHandler.text}");
-                return null;
-            }
-
-            _config = JsonConvert.DeserializeObject<RateUsConfig>(request.downloadHandler.text);
-
-            return _config;
         }
 
         public async Task<Response> GetRemoteServerConfig()
