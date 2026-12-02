@@ -12,6 +12,7 @@ namespace Agava.Wink
     [Preserve]
     public class UpdateService
     {
+        private readonly WinkSignInHandlerUI _winkSignInHandlerUI;
         private readonly int _bundlIdVersion;
         private readonly Store _storeName;
 
@@ -20,19 +21,25 @@ namespace Agava.Wink
         public bool NeedUpdateApp { get; private set; } = false;
         public string AppLinkInStore { get; private set; }
 
-        public UpdateService(int bundlIdVersion, Store storeName)
+        public UpdateService(WinkSignInHandlerUI winkSignInHandlerUI, int bundlIdVersion, Store storeName)
         {
+            _winkSignInHandlerUI = winkSignInHandlerUI;
             _bundlIdVersion = bundlIdVersion;
             _storeName = storeName;
         }
 
         public IEnumerator Preparing()
         {
+            yield return _winkSignInHandlerUI.Initialize();
+            yield return new WaitUntil(() => SmsAuthApi.Initialized);
+            yield return null;
+
             GetUpdateAppInfo();
+
             yield return new WaitUntil(() => _isEndPrepare);
         }
 
-        public async void GetUpdateAppInfo()
+        private async void GetUpdateAppInfo()
         {
             AppData newData = new() { app_id = Application.identifier, store_id = _storeName.ToString(), platform = "" };
             var updateInfoResponse = await SmsAuthApi.GetUpdatePopupInfo("UpdateApp", "get-update-config", newData);
@@ -47,10 +54,10 @@ namespace Agava.Wink
                 else
                 {
                     UpdateAppInfo appLinks = JsonConvert.DeserializeObject<UpdateAppInfo>(updateInfoResponse.body);
-#if UNITY_EDITOR
+
                     Debug.Log($"<color=cyan>Update service:</color> AppId - {appLinks.app_id}, store_id - {appLinks.store_id}\n" +
                         $"update_bundle - {appLinks.update_bundle},  store_link - {appLinks.store_link}");
-#endif
+
                     AppLinkInStore = appLinks.store_link;
                     NeedUpdateApp = _bundlIdVersion < appLinks.update_bundle;
                 }

@@ -218,8 +218,7 @@ namespace SmsAuthAPI.Program
                 await WaitProccessing(webRequest);
                 TryShowRequestInfo(webRequest, request.apiName);
 
-                string body = webRequest.downloadHandler.text;
-                return new Response(webRequest.result, webRequest.result.ToString(), body, false);
+                return new Response(webRequest.result, webRequest.result.ToString(), webRequest.downloadHandler.text, false);
             }
         }
 

@@ -62,7 +62,7 @@ namespace Agava.Wink
             _metrikaDuplicator = new MetrikaDuplicator();
             _metrikaDuplicator.SetPlatformAndVersion(_buildVersionHolder.StoreName.ToString(), _buildVersionHolder.Version);
             _preloadService = new(_winkSignInHandlerUI, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName);
-            _updateService = new(_buildVersionHolder.BundleId, _buildVersionHolder.StoreName);
+            _updateService = new(_winkSignInHandlerUI, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName);
             _winkAccessManager.Initialize(_metrikaDuplicator);
             _winkAccessManager.AuthorizationSuccessfully += OnSuccessfully;
             yield return new WaitUntil(() => Links.Instance != null);
