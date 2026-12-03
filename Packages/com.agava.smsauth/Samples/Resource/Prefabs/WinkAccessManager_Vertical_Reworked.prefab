@@ -10515,6 +10515,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _unlinkDeviceViewTemplate: {fileID: 8805977714845050857, guid: 511c203ace4a85f4e9a439fa24b06566, type: 3}
   _freeDeviceLabelText: {fileID: 7889914915177096429}
+  _noPlaces: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0445 \u043C\u0435\u0441\u0442
+    \u043D\u0435\u0442"
+  _onePlace: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E 1 \u043C\u0435\u0441\u0442\u043E"
+  _twoPlace: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E 2 \u043C\u0435\u0441\u0442\u0430"
+  _threePlace: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E 3 \u043C\u0435\u0441\u0442\u0430"
+  _fourPlace: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E 4 \u043C\u0435\u0441\u0442\u0430"
+  _fifePlace: "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E 5 \u043C\u0435\u0441\u0442"
 --- !u!114 &1736643868258350080
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27492,7 +27499,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1677.6666, y: -443.29498}
+  m_AnchoredPosition: {x: 511, y: -443.29498}
   m_SizeDelta: {x: 1025, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1133360392336915529
@@ -28341,7 +28348,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1676.6666, y: -414.65}
+  m_AnchoredPosition: {x: 510, y: -414.65}
   m_SizeDelta: {x: 1025, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &178697349924827632
