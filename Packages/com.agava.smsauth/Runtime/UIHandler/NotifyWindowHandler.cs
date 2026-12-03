@@ -76,6 +76,7 @@ namespace Agava.Wink
             _subscriptionCheckWindow.LoadingStarted += OnLoadingStarted;
             _subscriptionCheckWindow.LoadingCompleted += OnLoadingCompleted;
             _rewardContinueWindowPresenter.RewardSuccessed += OnRewardSuccessed;
+            _unlinkWindow.Closed += OnUnlinkWindowClosed;
         }
 
         internal void Dispose()
@@ -85,6 +86,7 @@ namespace Agava.Wink
             _subscriptionCheckWindow.LoadingStarted -= OnLoadingStarted;
             _subscriptionCheckWindow.LoadingCompleted -= OnLoadingCompleted;
             _rewardContinueWindowPresenter.RewardSuccessed -= OnRewardSuccessed;
+            _unlinkWindow.Closed -= OnUnlinkWindowClosed;
         }
 
         internal void ApplyTurnOffABTests()
@@ -269,6 +271,12 @@ namespace Agava.Wink
                 _helloWOAccessWindow.TryShowCloseButton(enabled: _demoTimer.Expired == false);
                 _winkInfoVericalWindowPresenter.TryShowCloseButton(enabled: _demoTimer.Expired == false);
             }
+        }
+
+        private void OnUnlinkWindowClosed()
+        {
+            _signInWindow.Clear();
+            _redirectToWebsiteWindow.Enable();
         }
     }
 }
