@@ -8,7 +8,11 @@ namespace Agava.Wink
     public class UnlinkDeviceView : MonoBehaviour
     {
         private const int MaxCount = 5;
+#if UNITY_IOS
         private const string DevicePattern = "Устройство {0}";
+#else
+        private const string DevicePattern = "Устройство {0}";
+#endif
 
         [SerializeField] private TMP_Text _number;
         [SerializeField] private TMP_Text _deviceNumber;

@@ -18,12 +18,21 @@ namespace Agava.Wink
 
         private Dictionary<int, string> _emptyDevicesTexts = new Dictionary<int, string>()
         {
+#if UNITY_IOS == false
             {0, "Свободно 5 мест" },
             {1, "Свободно 4 места" },
             {2, "Свободно 3 места" },
             {3, "Свободно 2 места" },
             {4, "Свободно 1 место" },
             {5, "Свободных мест нет" },
+#else
+            {0, "Свободно 5 мест" },
+            {1, "Свободно 4 места" },
+            {2, "Свободно 3 места" },
+            {3, "Свободно 2 места" },
+            {4, "Свободно 1 место" },
+            {5, "Свободных мест нет" },
+#endif
         };
 
         public int Count => _unlinkDeviceViews.Count;
