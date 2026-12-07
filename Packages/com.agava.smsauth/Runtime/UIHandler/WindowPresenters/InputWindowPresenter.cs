@@ -74,7 +74,7 @@ namespace Agava.Wink
         }
 
         public void FillRemoteTexts() => _xmlConfigTexts.ForEach(t => t.FillText());
-        public void EnableTucha() => _tucha.gameObject.SetActive(true);
+        public void EnableTucha(bool enable) => _tucha.gameObject.SetActive(enable);
 
         public void Dispose()
         {

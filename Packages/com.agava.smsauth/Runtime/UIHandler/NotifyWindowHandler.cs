@@ -75,11 +75,8 @@ namespace Agava.Wink
             coroutine.StartCoroutine(_rewardContinueWindowPresenter.Construct(_demoTimer, storeName.ToString(), appMetricaInfo, _rewardSettings));
             _enterCodeWindow.Construct(smsRetrieverManager);
 
-            if(_tuchaABTest)
-            {
-                _signInWindow.EnableTucha();
-                _enterCodeWindow.EnableTucha();
-            }
+            _signInWindow.EnableTucha(_tuchaABTest);
+            _enterCodeWindow.EnableTucha(_tuchaABTest);
 
             _subscriptionCheckWindow.LoadingStarted += OnLoadingStarted;
             _subscriptionCheckWindow.LoadingCompleted += OnLoadingCompleted;
