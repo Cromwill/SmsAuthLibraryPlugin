@@ -167,7 +167,7 @@ namespace KinDzaDza.RateUs
 
             IEnumerator DelayClose()
             {
-                yield return new WaitForSeconds(CloseWindowDelay);
+                yield return new WaitForSecondsRealtime(CloseWindowDelay);
 
                 Hide();
                 _closeCoroutine = null;
