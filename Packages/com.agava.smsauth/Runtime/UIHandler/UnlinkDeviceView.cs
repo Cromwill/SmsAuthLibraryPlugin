@@ -8,13 +8,13 @@ namespace Agava.Wink
     public class UnlinkDeviceView : MonoBehaviour
     {
         private const int MaxCount = 5;
-        private const string DevicePattern = "Устройство {0}";
 
         [SerializeField] private TMP_Text _number;
         [SerializeField] private TMP_Text _deviceNumber;
         [SerializeField] private TMP_Text _freePlaceText;
         [SerializeField] private Image _bottomBorder;
         [SerializeField] private Button _closeButton;
+        [SerializeField] private string _devicePattern;
 
         private string _deviceId;
 
@@ -30,7 +30,7 @@ namespace Agava.Wink
         public void Initialize(string deviceId, int index)
         {
             _deviceId = deviceId;
-            _deviceNumber.text = string.Format(DevicePattern, index);
+            _deviceNumber.text = string.Format(_devicePattern, index);
             SetEmpty(true);
 
             if(index == MaxCount)

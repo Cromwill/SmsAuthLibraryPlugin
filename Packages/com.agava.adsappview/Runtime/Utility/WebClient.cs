@@ -1,13 +1,14 @@
 using System;
+using System.IO;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using AdsAppView.DTO;
+using KinDzaDzaGames.AdvertisementPlugin.Utility;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Scripting;
-using Newtonsoft.Json;
-using AdsAppView.DTO;
-using System.IO;
-using System.Net;
 
 namespace AdsAppView.Utility
 {
@@ -106,6 +107,23 @@ namespace AdsAppView.Utility
                 TryShowRequestInfo(webRequest, request.api_name);
 
                 var body = webRequest.downloadHandler.text;
+                return new Response(webRequest.result, webRequest.result.ToString(), body, false, null);
+            }
+        }
+
+        public async Task<Response> GetUpdatePopupInfo(Request request)
+        {
+            string path = $"{GetHttpPath(request.api_name)}";
+            OnTryConnecting(path);
+
+            using (UnityWebRequest webRequest = CreateWebRequest(path, RequestType.POST, uploadBody: request.body))
+            {
+                webRequest.SendWebRequest();
+
+                await WaitProccessing(webRequest);
+                TryShowRequestInfo(webRequest, request.api_name);
+
+                string body = webRequest.downloadHandler.text;
                 return new Response(webRequest.result, webRequest.result.ToString(), body, false, null);
             }
         }

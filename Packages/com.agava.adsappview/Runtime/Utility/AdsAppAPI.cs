@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Net.Http;
 using System.Threading.Tasks;
 using AdsAppView.DTO;
 using Newtonsoft.Json;
@@ -99,6 +100,19 @@ namespace AdsAppView.Utility
             };
 
             return await _webClient.GetAppSettings(request);
+        }
+
+        public async Task<Response> GetUpdatePopupInfo(string controllerName, string apiName, AppData appData)
+        {
+            EnsureInitialize();
+
+            var request = new Request()
+            {
+                api_name = controllerName + "/" + apiName,
+                body = JsonConvert.SerializeObject(appData),
+            };
+
+            return await _webClient.GetUpdatePopupInfo(request);
         }
 
         /// <summary>

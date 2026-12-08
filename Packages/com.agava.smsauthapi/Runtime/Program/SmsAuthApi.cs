@@ -136,6 +136,19 @@ namespace SmsAuthAPI.Program
             return await _httpClient.GetPluginSettings("RemoteConfig", remoteName);
         }
 
+        public async static Task<Response> GetUpdatePopupInfo(string controllerName, string apiName, AppData appData)
+        {
+            EnsureInitialize();
+
+            var request = new Request()
+            {
+                apiName = controllerName + "/" + apiName,
+                body = JsonConvert.SerializeObject(appData),
+            };
+
+            return await _httpClient.GetUpdatePopupInfo(request);
+        }
+
         public async static Task<Response> SetSave(string accessToken, string body)
         {
             EnsureInitialize();

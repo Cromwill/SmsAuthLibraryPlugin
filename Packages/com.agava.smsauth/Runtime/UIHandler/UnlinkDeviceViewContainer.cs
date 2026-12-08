@@ -12,19 +12,17 @@ namespace Agava.Wink
 
         [SerializeField] private UnlinkDeviceView _unlinkDeviceViewTemplate;
         [SerializeField] private TMP_Text _freeDeviceLabelText;
+        [SerializeField] private string _noPlaces;
+        [SerializeField] private string _onePlace;
+        [SerializeField] private string _twoPlace;
+        [SerializeField] private string _threePlace;
+        [SerializeField] private string _fourPlace;
+        [SerializeField] private string _fifePlace;
 
         private List<UnlinkDeviceView> _unlinkDeviceViews = new();
         private int _freeCount = 0;
 
-        private Dictionary<int, string> _emptyDevicesTexts = new Dictionary<int, string>()
-        {
-            {0, "Свободно 5 мест" },
-            {1, "Свободно 4 места" },
-            {2, "Свободно 3 места" },
-            {3, "Свободно 2 места" },
-            {4, "Свободно 1 место" },
-            {5, "Свободных мест нет" },
-        };
+        private Dictionary<int, string> _emptyDevicesTexts;
 
         public int Count => _unlinkDeviceViews.Count;
         public bool HasFreePlaces => _unlinkDeviceViews.Any(view => view.IsEmpty);
@@ -33,6 +31,16 @@ namespace Agava.Wink
 
         public void Initialize(IReadOnlyList<string> devicesList)
         {
+            _emptyDevicesTexts = new Dictionary<int, string>()
+            {
+                {0, _fifePlace },
+                {1, _fourPlace },
+                {2, _threePlace },
+                {3, _twoPlace },
+                {4, _onePlace },
+                {5, _noPlaces },
+            };
+
             for (int i = 0; i < MaxCount; i++)
             {
                 UnlinkDeviceView unlinkDeviceView = Instantiate(_unlinkDeviceViewTemplate, transform);

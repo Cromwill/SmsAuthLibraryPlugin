@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace Agava.Wink
@@ -16,9 +17,11 @@ namespace Agava.Wink
         [SerializeField] private Button _continueButton;
         [SerializeField] private UnlinkDeviceViewContainer _unlinkDeviceViewsContainer;
 
+        public event Action Closed;
+
         private void Awake()
         {
-            _closeButton?.onClick.AddListener(Disable);
+            _closeButton?.onClick.AddListener(DisableByButton);
             _unlinkButton?.onClick.AddListener(OnUnlinkButtonClicked);
             _backButton?.onClick.AddListener(OnBackButtonClicked);
             _continueButton?.onClick.AddListener(OnContinueButtonClicked);
@@ -34,7 +37,7 @@ namespace Agava.Wink
 
         private void OnDestroy()
         {
-            _closeButton?.onClick.RemoveListener(Disable);
+            _closeButton?.onClick.RemoveListener(DisableByButton);
             _unlinkButton?.onClick.RemoveListener(OnUnlinkButtonClicked);
             _backButton?.onClick.RemoveListener(OnBackButtonClicked);
             _continueButton?.onClick.RemoveListener(OnContinueButtonClicked);
@@ -50,6 +53,12 @@ namespace Agava.Wink
         {
             DisableCanvasGroup(_canvasGroup);
             _unlinkDeviceViewsContainer.Clear();
+        }
+
+        private void DisableByButton()
+        {
+            Closed?.Invoke();
+            Disable();
         }
 
         private void OnUnlinkButtonClicked() => SetPanel(false);

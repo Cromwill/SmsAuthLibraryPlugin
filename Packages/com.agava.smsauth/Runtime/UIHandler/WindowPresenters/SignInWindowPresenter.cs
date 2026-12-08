@@ -20,6 +20,7 @@ namespace Agava.Wink
         [SerializeField] private Image _cursorIcon;
         [SerializeField] private TMP_Text _phoneNumberText;
         [SerializeField] private List<XmlConfigText> _xmlConfigTexts;
+        [SerializeField] private Image _tucha;
 
         private float _lastDisplayTime = 0;
         private Action Closed;
@@ -35,6 +36,7 @@ namespace Agava.Wink
         }
 
         public void FillRemoteTexts() => _xmlConfigTexts.ForEach(t => t.FillText());
+        public void EnableTucha(bool enable) => _tucha.gameObject.SetActive(enable);
 
         public override void Enable() => EnableCanvasGroup(_canvasGroup);
 

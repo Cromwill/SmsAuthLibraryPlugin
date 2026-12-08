@@ -34,6 +34,7 @@ namespace Agava.Wink
         [Header("Wrong code texts")]
         [SerializeField] private GameObject _wrongCodeTextTop;
         [SerializeField] private GameObject _wrongCodeTextBottom;
+        [SerializeField] private Image _tucha;
 
         private SmsRetrieverManager _smsRetrieverManager;
         private Action<string> _onInputDone;
@@ -73,6 +74,7 @@ namespace Agava.Wink
         }
 
         public void FillRemoteTexts() => _xmlConfigTexts.ForEach(t => t.FillText());
+        public void EnableTucha(bool enable) => _tucha.gameObject.SetActive(enable);
 
         public void Dispose()
         {

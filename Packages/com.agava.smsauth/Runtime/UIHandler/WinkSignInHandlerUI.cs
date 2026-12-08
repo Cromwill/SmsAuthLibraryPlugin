@@ -286,6 +286,8 @@ namespace Agava.Wink
             AnalyticsWinkService.SendSubscribeOfferWindow();
         }
 
+        public void OpenUpdateAppWindow(string appLink) => _notifyWindowHandler.OpenUpdateAppWindow(appLink);
+
         public void OpenWindow(WindowType type) => _notifyWindowHandler.OpenWindow(type);
 
 #if UNITY_EDITOR || TEST

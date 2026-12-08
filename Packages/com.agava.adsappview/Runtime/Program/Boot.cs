@@ -1,15 +1,16 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using AdsAppView.DTO;
 using AdsAppView.Utility;
 using KinDzaDzaGames.AdvertisementPlugin;
 using Newtonsoft.Json;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace AdsAppView.Program
 {
+    [Preserve]
     public class Boot : MonoBehaviour
     {
         private const float DelayWhileAuthPluginInit = 10f;
@@ -39,6 +40,7 @@ namespace AdsAppView.Program
         [SerializeField] private bool _asyncLoadContent = false;
         [SerializeField] private LoadingBarPresenter _loadingBarPresenter;
         [SerializeField] private AppOrientation _appOrientation;
+        [SerializeField] private AppUpdatePresenter _appUpdatePresenter;
         [Header("Advertisement")]
         [SerializeField] private AdvertisementBoot _advertisementBoot;
 
@@ -54,10 +56,13 @@ namespace AdsAppView.Program
         private AdsAppAPI _api;
         private AppData _appData;
         private PreloadService _preloadService;
+        private UpdateService _updateService;
 
         public bool Constructed { get; private set; }
 
         public static Boot Instance { get; private set; }
+
+        public event Action PluginInited;
 
         private IEnumerator Start()
         {
@@ -84,13 +89,24 @@ namespace AdsAppView.Program
             yield return _preloadService.Preparing();
             yield return SheetRemoteConfigs.Initialize(_api);
             _loadingBarPresenter.Construct(_appOrientation, _buildVersionHolder.StoreName);
+            _appUpdatePresenter.Construct(_appOrientation);
 
             if (_freeApp)
             {
+                _updateService = new(_api, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName);
+
                 yield return _links.Initialize(_api, _advertisementBoot.AppName, _advertisementBoot.StoreName);
 
                 _loadingBarPresenter.FiiRemoteTexts(Links.Instance.Support);
-                _loadingBarPresenter.Activate();
+                _appUpdatePresenter.FiiRemoteTexts(Links.Instance.Support);
+
+                yield return _updateService.Preparing();
+
+                if (_updateService.NeedUpdateApp)
+                {
+                    _appUpdatePresenter.Activate(_updateService.AppLinkInStore);
+                    yield break;
+                }
 
                 yield return _advertisementBoot.Construct(vip: false, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName.ToString(), Application.identifier, Platform, Links.Instance.Privacy);
             }
@@ -116,6 +132,8 @@ namespace AdsAppView.Program
                     if (_advertisementBoot.AdvertisementController.WaitConcernPolicy && _advertisementBoot.AdvertisementController.PolicyAccepted == false)
                         yield return new WaitUntil(() => _advertisementBoot.AdvertisementController.AgreementClosed);
 
+                    PluginInited?.Invoke();
+                    _loadingBarPresenter.Activate();
                     _loadingBarPresenter.ForceLoad();
                     yield return new WaitUntil(() => _loadingBarPresenter.ForceLoaded);
                     _loadingBarPresenter.Deactivate();
@@ -124,6 +142,8 @@ namespace AdsAppView.Program
                 }
                 else if (_preloadService.IsPluginAvailable)
                 {
+                    PluginInited?.Invoke();
+                    _loadingBarPresenter.Activate();
                     yield return Initialize(vip);
                 }
             }
@@ -163,6 +183,11 @@ namespace AdsAppView.Program
 
             yield return created.GetComponent<PopupManager>().Construct(_appData, _freeApp, vip, _asyncLoadContent, _loadingBarPresenter);
             _loadingBarPresenter.Deactivate();
+        }
+
+        private void OnDestroy()
+        {
+            _appUpdatePresenter.Dispose();
         }
     }
 

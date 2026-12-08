@@ -97,6 +97,8 @@ namespace Agava.Wink
         public static void ReachPayWallByEndDemoTime() => SendEvent("Reach Paywall By End Demo Time");
         public static void ReachPayWallBySwitchLocation() => SendEvent("Reach Paywall By Switch Location");
         public static void SendProgressEvent(string param1) => SendEvent("Game Progress", JsonUtility.ToJson(new OneParameterData { param_1 = param1 }));
+        public static void SendUpdateWindow() => SendEvent("Update Window");
+        public static void SendUpdateButtonClick() => SendEvent("Clicked Update Button");
 
         private static string GetJson(string name, string value)
         {

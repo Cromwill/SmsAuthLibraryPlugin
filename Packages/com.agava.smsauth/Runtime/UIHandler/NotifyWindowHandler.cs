@@ -1,16 +1,19 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using AdsAppView.Utility;
 using UnityEngine;
+using AdsAppView.Utility;
 using UnityEngine.Scripting;
+using System.Collections.Generic;
 
 namespace Agava.Wink
 {
     [Serializable, Preserve]
     internal class NotifyWindowHandler : IWebViewLoader
     {
+        [Header("AB Tests")]
+        [SerializeField] private bool _tuchaABTest = false;
         [Header("UI Windows")]
+        [SerializeField] private AppUpdatePresenter _appUpdatePresenter;
         [SerializeField] private SignInWindowPresenter _signInWindow;
         [SerializeField] private NotifyWindowPresenter _failWindow;
         [SerializeField] private ProcessWindowPresenter _proccesOnWindow;
@@ -64,6 +67,7 @@ namespace Agava.Wink
             _demoTimer = demoTimer ?? throw new ArgumentNullException(nameof(demoTimer));
             _storeName = storeName;
 
+            _appUpdatePresenter.Construct(AppAuthenticator);
             _redirectToWebsiteWindow.Construct(AppAuthenticator);
             _orientationСhangeWindow.Construct(_gameOrientation, _noEnternetWindow);
             _subscriptionCheckWindow.Construct(_noEnternetWindow);
@@ -71,17 +75,23 @@ namespace Agava.Wink
             coroutine.StartCoroutine(_rewardContinueWindowPresenter.Construct(_demoTimer, storeName.ToString(), appMetricaInfo, _rewardSettings));
             _enterCodeWindow.Construct(smsRetrieverManager);
 
+            _signInWindow.EnableTucha(_tuchaABTest);
+            _enterCodeWindow.EnableTucha(_tuchaABTest);
+
             _subscriptionCheckWindow.LoadingStarted += OnLoadingStarted;
             _subscriptionCheckWindow.LoadingCompleted += OnLoadingCompleted;
             _rewardContinueWindowPresenter.RewardSuccessed += OnRewardSuccessed;
+            _unlinkWindow.Closed += OnUnlinkWindowClosed;
         }
 
         internal void Dispose()
         {
             _enterCodeWindow.Dispose();
+            _appUpdatePresenter.Dispose();
             _subscriptionCheckWindow.LoadingStarted -= OnLoadingStarted;
             _subscriptionCheckWindow.LoadingCompleted -= OnLoadingCompleted;
             _rewardContinueWindowPresenter.RewardSuccessed -= OnRewardSuccessed;
+            _unlinkWindow.Closed -= OnUnlinkWindowClosed;
         }
 
         internal void ApplyTurnOffABTests()
@@ -101,6 +111,7 @@ namespace Agava.Wink
         }
 
         internal void ActivateOtpCodeSetter() => _enterCodeWindow.ActivateOtpCodeSetter();
+        internal void OpenUpdateAppWindow(string appLink) => _appUpdatePresenter.Open(appLink);
 
         /*internal void OpenDemoExpiredWindow(bool closeButton)
         {
@@ -158,6 +169,7 @@ namespace Agava.Wink
         internal void FillTextFields()
         {
             _carouselSettings.Construct(_storeName);
+            _appUpdatePresenter.FillRemoteTexts();
             _redirectToWebsiteWindow.FillRemoteTexts();
             _signInWindow.FillRemoteTexts();
             _enterCodeWindow.FillRemoteTexts();
@@ -264,6 +276,12 @@ namespace Agava.Wink
                 _helloWOAccessWindow.TryShowCloseButton(enabled: _demoTimer.Expired == false);
                 _winkInfoVericalWindowPresenter.TryShowCloseButton(enabled: _demoTimer.Expired == false);
             }
+        }
+
+        private void OnUnlinkWindowClosed()
+        {
+            _signInWindow.Clear();
+            _redirectToWebsiteWindow.Enable();
         }
     }
 }
