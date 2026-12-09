@@ -1,6 +1,6 @@
-//#if YABBI_AD  || YANDEX_AD 
+#if YABBI_AD  || YANDEX_AD 
 using Com.Yandex.Varioqub;
-//#endif
+#endif
 using System;
 using UnityEngine;
 using System.Text;
@@ -47,7 +47,7 @@ namespace Agava.Wink
             yield return new WaitUntil(() => SmsAuthApi.Initialized);
             yield return new WaitForSeconds(.5f);
 
-//#if YABBI_AD || YANDEX_AD
+#if YABBI_AD || YANDEX_AD
             string id = $"appmetrica.{_appMetricaInfo.VarioqubId}";
             var settings = new VarioqubSettings(id);
             settings.Logs = true;
@@ -59,7 +59,7 @@ namespace Agava.Wink
             yield return RepeatFetch();
 
             Debug.Log($"VARIOQUB: fetch completed");
-            //#endif
+#endif
         }
 
         private IEnumerator RepeatFetch()
@@ -67,7 +67,7 @@ namespace Agava.Wink
             bool success = false;
             int fetchCount = 0;
             yield return new WaitForSeconds(.5f);
-//#if YABBI_AD || YANDEX_AD
+#if YABBI_AD || YANDEX_AD
             while (success == false)
             {
                 Varioqub.Fetch(
@@ -115,7 +115,7 @@ namespace Agava.Wink
                     }
                 }
             }
-//#endif
+#endif
         }
 
         internal void SetRewardsSettings(string demo_overtime_minutes, string over_time_bool, string over_time_text, string ads_show_text, string turn_off_ad_offer_wink_text)
