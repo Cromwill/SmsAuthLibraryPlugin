@@ -37,10 +37,11 @@ namespace Agava.Wink
         [SerializeField] private TMP_Text _rewardButtonDiscription;
         [Header("Support button")]
         [SerializeField] private List<XmlConfigText> _xmlConfigTexts;
+        [Header("Support button")]
+        [SerializeField] private char _wordEndingY;
+        [SerializeField] private char _wordEndingI;
 
-        private Dictionary<int, char> _minutWordEndings = new Dictionary<int, char>
-        { { 1, 'у' }, { 2, 'ы' }, { 3, 'ы' }, { 4, 'ы' }, { 21, 'у' }, { 22, 'ы' }, { 23, 'ы' }, { 24, 'ы' }, { 31, 'у' }, { 32, 'ы' }, { 33, 'ы' }, { 34, 'ы' } };
-
+        private Dictionary<int, char> _minutWordEndings;
         private RewardSettings _rewardSettings;
         private DemoTimer _demoTimer;
         private Color _defaultTextColor;
@@ -55,6 +56,11 @@ namespace Agava.Wink
 
         public IEnumerator Construct(DemoTimer demoTimer, string storeName, AppMetricaInfo appMetricaInfo, RewardSettings rewardSettings)
         {
+            _minutWordEndings = new Dictionary<int, char>
+            {
+                { 1, _wordEndingY }, { 2, _wordEndingI }, { 3, _wordEndingI }, { 4, _wordEndingI }, { 21, _wordEndingY }, { 22, _wordEndingI }, { 23, _wordEndingI }, { 24, _wordEndingI }, { 31, _wordEndingY }, { 32, _wordEndingI }, { 33, _wordEndingI }, { 34, _wordEndingI }
+            };
+
             _demoTimer = demoTimer ?? throw new ArgumentNullException(nameof(demoTimer));
             _appMetricaInfo = appMetricaInfo ?? throw new ArgumentNullException(nameof(appMetricaInfo));
             _rewardSettings = rewardSettings ?? throw new ArgumentNullException(nameof(rewardSettings));
@@ -117,7 +123,7 @@ namespace Agava.Wink
                     onSuccessDelegate: () =>
                     {
                         success = true;
-                        Debug.Log($"VARIOQUB: Fetch successed");
+                        Debug.Log($"VARIOCUB: Fetch successed");
 
                         string demo_overtime_minutes = Varioqub.GetString("demo_overtime_minutes", $"{_rewardSettings.demo_overtime_minutes}");
                         string over_time_bool = Varioqub.GetString("over_time_bool", $"{_rewardSettings.over_time_bool}");
@@ -129,7 +135,7 @@ namespace Agava.Wink
                     },
                     onErrorDelegate: error =>
                     {
-                        Debug.Log($"VARIOQUB: Fetch Error = {error}!");
+                        Debug.Log($"VARIOCUB: Fetch Error = {error}!");
                     }
                 );
 
@@ -277,7 +283,7 @@ namespace Agava.Wink
             }
             else
             {
-                this.turn_off_ad_offer_wink_text = DefaultAdsShowText;
+                this.turn_off_ad_offer_wink_text = DefaultTurnOffAdText;
                 Debug.Log($"Advertisement Plugin: VARIOQUB the string ({turn_off_ad_offer_wink_text}) contains invalid characters.");
             }
 

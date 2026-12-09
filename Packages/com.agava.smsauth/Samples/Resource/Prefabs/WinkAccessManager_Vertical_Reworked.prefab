@@ -2853,6 +2853,8 @@ MonoBehaviour:
   _rewardButtonDiscription: {fileID: 2008467567227048826}
   _xmlConfigTexts:
   - {fileID: 7415631880328533259}
+  _wordEndingY: "\u0443"
+  _wordEndingI: "\u044B"
 --- !u!225 &3975051208383422117
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -3604,6 +3606,7 @@ MonoBehaviour:
     _defaultTimerSeconds: 1800
   _notifyWindowHandler:
     _tuchaABTest: 0
+    _redirectScreenABTest: 0
     _appUpdatePresenter: {fileID: 3720716316030000883}
     _signInWindow: {fileID: 72168045003755775}
     _failWindow: {fileID: 5078887622040997929}

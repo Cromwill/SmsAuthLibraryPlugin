@@ -27,6 +27,7 @@ namespace Agava.Wink
         [SerializeField] private AdvertisementBoot _advertisementBoot;
         [SerializeField] private AppMetricaInfo _appMetricaInfo;
         [SerializeField] private Links _links;
+        [SerializeField] private ABVarioqubSettings _aBVarioqubSettings;
 
         private Coroutine _signInProcess;
         private PreloadService _preloadService;
@@ -66,6 +67,7 @@ namespace Agava.Wink
             _winkAccessManager.Initialize(_metrikaDuplicator);
             _winkAccessManager.AuthorizationSuccessfully += OnSuccessfully;
             yield return new WaitUntil(() => Links.Instance != null);
+            yield return _aBVarioqubSettings.Construct(_winkSignInHandlerUI, _appMetricaInfo);
             _winkSignInHandlerUI.Construct(_buildVersionHolder, _appMetricaInfo);
             yield return _preloadService.Preparing();
 
