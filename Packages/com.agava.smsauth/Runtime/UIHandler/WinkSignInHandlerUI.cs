@@ -81,7 +81,6 @@ namespace Agava.Wink
             _webViewURLHandler.CheckAvailabilityURL();
             _smsRetrieverManager.Construct();
             _notifyWindowHandler.Construct(_gameOrientation, _webViewURLHandler, _demoTimer, _screenshotProtector, this, buildVersionHolder.StoreName, _smsRetrieverManager, AppAuthenticator, aBVarioqubSettings);
-            _notifyWindowHandler.OpenWindow(WindowType.ProccessOn);
             Links.Instance.SetAppInfo(buildVersionHolder, _webViewURLHandler.AppAuthenticator);
         }
 

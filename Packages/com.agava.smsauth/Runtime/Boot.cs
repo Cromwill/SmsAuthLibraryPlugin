@@ -66,6 +66,7 @@ namespace Agava.Wink
             _updateService = new(_winkSignInHandlerUI, _buildVersionHolder.BundleId, _buildVersionHolder.StoreName);
             _winkAccessManager.Initialize(_metrikaDuplicator);
             _winkAccessManager.AuthorizationSuccessfully += OnSuccessfully;
+            _winkSignInHandlerUI.OpenProcessOnWindow();
             yield return new WaitUntil(() => Links.Instance != null);
             yield return _aBVarioqubSettings.Construct(_winkSignInHandlerUI, _appMetricaInfo);
             _winkSignInHandlerUI.Construct(_buildVersionHolder, _aBVarioqubSettings);
