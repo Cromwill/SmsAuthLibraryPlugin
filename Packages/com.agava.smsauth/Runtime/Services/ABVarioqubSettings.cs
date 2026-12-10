@@ -16,6 +16,7 @@ namespace Agava.Wink
         private const int DefaultRewardMinutes = 10;
         private const bool DefaultOvertimeText = true;
         private const int FetchCount = 3;
+        private const int DefaultTestKey = 1;
 
         [Header("AB Tests")]
         [SerializeField] private bool _redirectScreenABTest = false;
@@ -25,19 +26,13 @@ namespace Agava.Wink
         [SerializeField] private string _defaultOverTimeText  = "и играть ещё {n} минут";
         [SerializeField] private string _defaultAdsShowText  = "Посмотреть рекламу";
         [SerializeField] private string _defaultTurnOffAdText  = "Наслаждайся игрой без рекламы";
-        [Header("Redirect screen texts")]
-        [SerializeField] private string _defaultRedirectLabel = "Играйте без ограничений";
-        [SerializeField] private string _defaultRedirectDescription = "Игра входит в подписку";
-        [SerializeField] private string _defaultRedirectButton = "Проверить подписку";
+        [field: SerializeField, Header("Redirect screen key")] public int test_key { get; private set; } = DefaultTestKey;
 
         private AppMetricaInfo _appMetricaInfo;
 
         public string over_time_text { get; private set; }
         public string ads_show_text { get; private set; }
         public string turn_off_ad_offer_wink_text { get; private set; }
-        public string redirect_label { get; private set; }
-        public string redirect_description { get; private set; }
-        public string redirect_button { get; private set; }
 
         public IEnumerator Construct(ICoroutine coroutine, AppMetricaInfo appMetricaInfo)
         {
@@ -55,6 +50,10 @@ namespace Agava.Wink
 
             Varioqub.InitVarioqubWithAppMetricaAdapter(settings);
             Varioqub.ActivateConfig();
+
+#if VARIOQUB_TEST
+            Debug.Log($"VARIOQUB: device id: {Varioqub.GetId()}");
+#endif
 
             yield return RepeatFetch();
 
@@ -86,11 +85,9 @@ namespace Agava.Wink
 
                         if(_redirectScreenABTest)
                         {
-                            string redirect_label = Varioqub.GetString("redirect_label", $"{this.redirect_label}");
-                            string redirect_description = Varioqub.GetString("redirect_description", $"{this.redirect_description}");
-                            string redirect_button = Varioqub.GetString("redirect_button", $"{this.redirect_button}");
+                            string test_key = Varioqub.GetString("test_key", $"{this.test_key}");
 
-                            SetRedirectSettings(redirect_label, redirect_description, redirect_button);
+                            SetRedirectSettings(test_key);
                         }
                     },
                     onErrorDelegate: error =>
@@ -162,42 +159,13 @@ namespace Agava.Wink
             Debug.Log($"VARIOQUB: get rewards settings, demo_overtime_minutes = {this.demo_overtime_minutes}, over_time_bool = {this.over_time_bool}, over_time_text = {this.over_time_text}, ads_show_text = {this.ads_show_text}, turn_off_ad_offer_wink_text = {this.turn_off_ad_offer_wink_text}");
         }
 
-        internal void SetRedirectSettings(string redirect_label, string redirect_description, string redirect_button)
+        internal void SetRedirectSettings(string test_key)
         {
-            if (IsValidString(redirect_label))
-            {
-                this.redirect_label = redirect_label;
-                Debug.Log($"VARIOQUB: string ({redirect_label}) correct.");
-            }
-            else
-            {
-                this.redirect_label = _defaultRedirectLabel;
-                Debug.Log($"VARIOQUB: the string ({redirect_label}) contains invalid characters.");
-            }
+            if (int.TryParse(test_key, out int testKey))
+                this.test_key = testKey;
 
-            if (IsValidString(redirect_description))
-            {
-                this.redirect_description = redirect_description;
-                Debug.Log($"VARIOQUB: string ({redirect_description}) correct.");
-            }
-            else
-            {
-                this.redirect_description = _defaultRedirectDescription;
-                Debug.Log($"VARIOQUB: the string ({redirect_description}) contains invalid characters.");
-            }
 
-            if (IsValidString(redirect_button))
-            {
-                this.redirect_button = redirect_button;
-                Debug.Log($"VARIOQUB: string ({redirect_button}) correct.");
-            }
-            else
-            {
-                this.redirect_button = _defaultRedirectButton;
-                Debug.Log($"VARIOQUB: the string ({redirect_button}) contains invalid characters.");
-            }
-
-            Debug.Log($"VARIOQUB: get refirect settings, redirect_label = {this.redirect_label}, redirect_description = {this.redirect_description}, redirect_button = {this.redirect_button}");
+            Debug.Log($"VARIOQUB: get redirect settings, test_key = {this.test_key}");
         }
 
         internal bool IsValidString(string input)
@@ -220,9 +188,6 @@ namespace Agava.Wink
             over_time_text = _defaultOverTimeText;
             ads_show_text = _defaultAdsShowText;
             turn_off_ad_offer_wink_text = _defaultTurnOffAdText;
-            redirect_label = _defaultRedirectLabel;
-            redirect_description = _defaultRedirectDescription;
-            redirect_button = _defaultRedirectButton;
         }
     }
 }

@@ -16,9 +16,14 @@ namespace Agava.Wink
         [SerializeField] private Sprite _leoAndTig;
         [SerializeField] private Sprite _kubokot;
         [SerializeField] private List<XmlConfigText> _xmlConfigTexts;
+        [SerializeField] private List<XmlConfigABText> _xmlConfigABTexts;
 
-        public void Construct(AppAuthenticator AppAuthenticator)
+        private int _aBTextIndex = 0;
+
+        public void Construct(AppAuthenticator AppAuthenticator, ABVarioqubSettings aBVarioqubSettings)
         {
+            _aBTextIndex = aBVarioqubSettings.test_key;
+
             switch (AppAuthenticator)
             {
                 default:
@@ -50,7 +55,12 @@ namespace Agava.Wink
             }
         }
 
-        public void FillRemoteTexts() => _xmlConfigTexts.ForEach(t => t.FillText());
+        public void FillRemoteTexts()
+        {
+            _xmlConfigTexts.ForEach(t => t.FillText());
+            _xmlConfigABTexts.ForEach(t => t.FillText(_aBTextIndex));
+
+        }
 
         public override void Enable() => EnableCanvasGroup(_canvasGroup);
 

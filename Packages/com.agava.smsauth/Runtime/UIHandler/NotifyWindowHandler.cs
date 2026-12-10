@@ -34,7 +34,6 @@ namespace Agava.Wink
         [SerializeField] private OrientationСhangeWindowPresenter _orientationСhangeWindow;
         [SerializeField] private WebViewPresenter _webViewPresenter;
         [SerializeField] private RewardContinueWindowPresenter _rewardContinueWindowPresenter;
-        [SerializeField] private RewardSettings _rewardSettings;
         [SerializeField] private bool _hasDemoMode = true;
         [Header("All UI Windows")]
         [SerializeField] private List<WindowPresenter> _windows;
@@ -45,6 +44,7 @@ namespace Agava.Wink
         private GameOrientation _gameOrientation;
         private ScreenshotProtector _screenshotProtector;
         private DemoTimer _demoTimer;
+        private ABVarioqubSettings _aBVarioqubSettings;
         private bool _subscriptionChecked = false;
         private bool _useAdMechanics = false;
         private Store _storeName;
@@ -59,20 +59,21 @@ namespace Agava.Wink
         public event Action SunbscriptionBuyed;
         public event Action WebViewClosed;
 
-        internal void Construct(GameOrientation gameOrientation, WinkWebViewURLHandler winkWebViewURLHandler, DemoTimer demoTimer, ScreenshotProtector screenshotProtector, ICoroutine coroutine, Store storeName, AppMetricaInfo appMetricaInfo, SmsRetrieverManager smsRetrieverManager, AppAuthenticator AppAuthenticator)
+        internal void Construct(GameOrientation gameOrientation, WinkWebViewURLHandler winkWebViewURLHandler, DemoTimer demoTimer, ScreenshotProtector screenshotProtector, ICoroutine coroutine, Store storeName, SmsRetrieverManager smsRetrieverManager, AppAuthenticator AppAuthenticator, ABVarioqubSettings aBVarioqubSettings)
         {
             _winkWebViewURLHandler = winkWebViewURLHandler ?? throw new ArgumentNullException(nameof(winkWebViewURLHandler));
             _gameOrientation = gameOrientation ?? throw new ArgumentNullException(nameof(gameOrientation));
             _screenshotProtector = screenshotProtector ?? throw new ArgumentNullException(nameof(screenshotProtector));
             _demoTimer = demoTimer ?? throw new ArgumentNullException(nameof(demoTimer));
+            _aBVarioqubSettings = aBVarioqubSettings ?? throw new ArgumentNullException(nameof(aBVarioqubSettings));
             _storeName = storeName;
 
             _appUpdatePresenter.Construct(AppAuthenticator);
-            _redirectToWebsiteWindow.Construct(AppAuthenticator);
+            _redirectToWebsiteWindow.Construct(AppAuthenticator, aBVarioqubSettings);
             _orientationСhangeWindow.Construct(_gameOrientation, _noEnternetWindow);
             _subscriptionCheckWindow.Construct(_noEnternetWindow);
             _webViewPresenter.Construct(this, OpenHelloAfterCloseWebView, ConfirmPurchaseSubscriptionOnWebView);
-            coroutine.StartCoroutine(_rewardContinueWindowPresenter.Construct(_demoTimer, storeName.ToString(), appMetricaInfo, _rewardSettings));
+            coroutine.StartCoroutine(_rewardContinueWindowPresenter.Construct(_demoTimer, storeName.ToString(), aBVarioqubSettings));
             _enterCodeWindow.Construct(smsRetrieverManager);
 
             _signInWindow.EnableTucha(_tuchaABTest);
@@ -96,8 +97,8 @@ namespace Agava.Wink
 
         internal void ApplyTurnOffABTests()
         {
-            _verticalTurnOffAdWindow.Construct(_rewardSettings);
-            _horizontalTurnOffAdWindow.Construct(_rewardSettings);
+            _verticalTurnOffAdWindow.Construct(_aBVarioqubSettings);
+            _horizontalTurnOffAdWindow.Construct(_aBVarioqubSettings);
         }
 
         internal void OpenSignInWindow(Action closeCallback = null) => _signInWindow.Enable(closeCallback);

@@ -68,7 +68,7 @@ namespace Agava.Wink
             _winkAccessManager.AuthorizationSuccessfully += OnSuccessfully;
             yield return new WaitUntil(() => Links.Instance != null);
             yield return _aBVarioqubSettings.Construct(_winkSignInHandlerUI, _appMetricaInfo);
-            _winkSignInHandlerUI.Construct(_buildVersionHolder, _appMetricaInfo);
+            _winkSignInHandlerUI.Construct(_buildVersionHolder, _aBVarioqubSettings);
             yield return _preloadService.Preparing();
 
             if (_preloadService.IsPluginAwailable)

@@ -74,13 +74,13 @@ namespace Agava.Wink
         public event Action AllWindowsClosed;
         public event Action DemoCompleted;
 
-        public void Construct(BuildVersionHolder buildVersionHolder, AppMetricaInfo appMetricaInfo)
+        public void Construct(BuildVersionHolder buildVersionHolder, ABVarioqubSettings aBVarioqubSettings)
         {
             StartCoroutine(_webViewURLHandler.Construct());
 
             _webViewURLHandler.CheckAvailabilityURL();
             _smsRetrieverManager.Construct();
-            _notifyWindowHandler.Construct(_gameOrientation, _webViewURLHandler, _demoTimer, _screenshotProtector, this, buildVersionHolder.StoreName, appMetricaInfo, _smsRetrieverManager, AppAuthenticator);
+            _notifyWindowHandler.Construct(_gameOrientation, _webViewURLHandler, _demoTimer, _screenshotProtector, this, buildVersionHolder.StoreName, _smsRetrieverManager, AppAuthenticator, aBVarioqubSettings);
             _notifyWindowHandler.OpenWindow(WindowType.ProccessOn);
             Links.Instance.SetAppInfo(buildVersionHolder, _webViewURLHandler.AppAuthenticator);
         }

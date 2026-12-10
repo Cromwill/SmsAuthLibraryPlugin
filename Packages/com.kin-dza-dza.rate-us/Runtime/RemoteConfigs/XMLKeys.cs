@@ -79,5 +79,6 @@ namespace KinDzaDza.RateUs
         rate_us_bye,
         rate_us_update,
         otp_code_info_v2,
+        redirect_ab_test_,
     }
 }

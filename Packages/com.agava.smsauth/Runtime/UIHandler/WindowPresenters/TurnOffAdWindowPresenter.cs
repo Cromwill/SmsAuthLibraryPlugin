@@ -11,7 +11,7 @@ namespace Agava.Wink
         [SerializeField] private TMP_Text _label;
         [SerializeField] private List<XmlConfigText> _xmlConfigTexts;
 
-        public void Construct(RewardSettings rewardSettings) => _label.text = rewardSettings.turn_off_ad_offer_wink_text;
+        public void Construct(ABVarioqubSettings aBVarioqubSettings) => _label.text = aBVarioqubSettings.turn_off_ad_offer_wink_text;
 
         public override void Disable()
         {
