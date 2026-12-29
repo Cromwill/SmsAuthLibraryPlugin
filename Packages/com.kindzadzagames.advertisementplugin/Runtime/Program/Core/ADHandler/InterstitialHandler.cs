@@ -12,6 +12,8 @@ using SspnetSDK.Unfiled;
 #elif YANDEX_AD
 using YandexMobileAds;
 using YandexMobileAds.Base;
+#elif VK_AD
+using Mycom.Target.Unity.Ads;
 #endif
 
 namespace KinDzaDzaGames.AdvertisementPlugin
@@ -38,6 +40,9 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #if YANDEX_AD
         private InterstitialAdLoader _interstitialAdLoader;
         private Interstitial _interstitial;
+#elif VK_AD
+        private InterstitialAd _interstitial;
+        private bool _interstitialLoaded;
 #endif
 
         public event Action InterstitialClosed;
@@ -47,7 +52,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _advertisingConfigs = advertisingConfigs ?? throw new ArgumentNullException(nameof(advertisingConfigs));
             _coroutine = coroutine ?? throw new ArgumentNullException(nameof(coroutine));
 
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: interstitial handler inited.");
 # elif YABBI_AD
             Yabbi.SetInterstitialCallbacks(this);
@@ -105,17 +110,24 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _reloadCoroutine = null;
             }
 
+#if VK_AD
+            if (_interstitial != null)
+                DestroyAd();
+#else
             if (AdIsLoaded())
                 DestroyAd();
+#endif
         }
 
         protected override string GetPlacementName()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return AdvertisingSettings.EditorTest.Test;
 #elif YABBI_AD
             return _advertisingConfigs.InterstitialUnitID;
 #elif YANDEX_AD
+            return _advertisingConfigs.InterstitialUnitID;
+#elif VK_AD
             return _advertisingConfigs.InterstitialUnitID;
 #endif
         }
@@ -146,7 +158,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
         private IEnumerator ReloadAd()
         {
             yield return new WaitForSeconds(CheckBlockedDelay);
-            Show();
+            Show(_interstitialCloseAction);
             _reloadCoroutine = null;
         }
 
@@ -160,41 +172,55 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         protected override bool CanLoadAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.CanLoadAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
+            return _interstitial == null;
+#elif VK_AD
             return _interstitial == null;
 #endif
         }
 
         protected override void LoadAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: load interstitial");
             _showCoroutine ??= _coroutine.StartCoroutine(DisplayAd());
 #elif YABBI_AD
             Yabbi.LoadAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
             _interstitialAdLoader.LoadAd(CreateAdRequest(GetPlacementName()));
+#elif VK_AD
+            _interstitial = new InterstitialAd(GetSlotId());
+            _interstitial.AdLoadCompleted += HandleAdLoaded;
+            _interstitial.AdLoadFailed += HandleAdFailedToLoad;
+            _interstitial.AdClicked += HandleAdClicked;
+            _interstitial.AdDisplayed += HandleAdDisplayed;
+            _interstitial.AdFailedToShow += HandleAdFailedToShow;
+            _interstitial.AdDismissed += HandleAdDismissed;
+            _interstitial.AdVideoCompleted += HandleAdVideoCompleted;
+            _interstitial.Load();
 #endif
         }
 
         protected override bool AdIsLoaded()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.IsAdLoaded(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
             return _interstitial != null;
+#elif VK_AD
+            return _interstitialLoaded;
 #endif
         }
 
         protected override void ShowAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: show interstitial");
             ReportClosure();
 #elif YABBI_AD
@@ -206,6 +232,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _interstitial.OnAdImpression += HandleImpression;
             _interstitial.OnAdDismissed += HandleAdDismissed;
 
+            _interstitial.Show();
+#elif VK_AD
             _interstitial.Show();
 #endif
         }
@@ -225,6 +253,21 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _interstitial.Destroy();
                 _interstitial = null;
             }
+#elif VK_AD
+            if (_interstitial != null)
+            {
+                _interstitial.AdLoadCompleted -= HandleAdLoaded;
+                _interstitial.AdLoadFailed -= HandleAdFailedToLoad;
+                _interstitial.AdClicked -= HandleAdClicked;
+                _interstitial.AdDisplayed -= HandleAdDisplayed;
+                _interstitial.AdFailedToShow -= HandleAdFailedToShow;
+                _interstitial.AdDismissed -= HandleAdDismissed;
+                _interstitial.AdVideoCompleted -= HandleAdVideoCompleted;
+                _interstitial.Dispose();
+                _interstitial = null;
+            }
+
+            _interstitialLoaded = false;
 #endif
         }
 
@@ -287,6 +330,52 @@ namespace KinDzaDzaGames.AdvertisementPlugin
         {
             DestroyAd();
             ReportClosure();
+        }
+#endif
+        #endregion
+
+        #region VK_AD
+#if VK_AD
+        private void HandleAdLoaded(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsLoadSuccess(AdvertisementAnalyticsService.AdsType.Interstitial);
+            _interstitialLoaded = true;
+            _showCoroutine ??= _coroutine.StartCoroutine(DisplayAd());
+        }
+
+        private void HandleAdFailedToLoad(object sender, ErrorEventArgs args)
+        {
+            Debug.LogWarning($"Advertisement Plugin: VK / myTarget interstitial load failed ({args.Code}): {args.Message}");
+            AdvertisementAnalyticsService.SendAdsLoadFailed(AdvertisementAnalyticsService.AdsType.Interstitial);
+            DestroyAd();
+            _reloadCoroutine ??= _coroutine.StartCoroutine(ReloadAd());
+        }
+
+        private void HandleAdClicked(object sender, EventArgs args) { }
+
+        private void HandleAdDisplayed(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsShowSuccess(AdvertisementAnalyticsService.AdsType.Interstitial);
+            _AdShown = true;
+        }
+
+        private void HandleAdFailedToShow(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsShowFailed(AdvertisementAnalyticsService.AdsType.Interstitial);
+            DestroyAd();
+            ReportClosure();
+        }
+
+        private void HandleAdDismissed(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsClosed(AdvertisementAnalyticsService.AdsType.Interstitial);
+            DestroyAd();
+            ReportClosure();
+        }
+
+        private void HandleAdVideoCompleted(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsVideoCompleted(AdvertisementAnalyticsService.AdsType.Interstitial);
         }
 #endif
         #endregion

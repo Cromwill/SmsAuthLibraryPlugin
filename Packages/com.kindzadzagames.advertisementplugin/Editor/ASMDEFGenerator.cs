@@ -36,7 +36,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
                 TryRemoveASMDEFs(AdvertisementSDK.YabbiSDK);
 
             if (GUILayout.Button("Add YABBI define"))
-                TryAddAdDefine(ASMDEFSettings.YabbiAds.YabbiDefine, ASMDEFSettings.YandexAds.YandexDefine);
+                TryAddAdDefine(ASMDEFSettings.YabbiAds.YabbiDefine, ASMDEFSettings.YandexAds.YandexDefine, ASMDEFSettings.MyTargetAds.MyTargetDefine);
 
             if (GUILayout.Button("Remove YABBI define"))
                 TryRemoveAdDefine(ASMDEFSettings.YabbiAds.YabbiDefine);
@@ -58,10 +58,32 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
                 TryRemoveASMDEFs(AdvertisementSDK.YandexSDK);
 
             if (GUILayout.Button("Add YANDEX define"))
-                TryAddAdDefine(ASMDEFSettings.YandexAds.YandexDefine, ASMDEFSettings.YabbiAds.YabbiDefine);
+                TryAddAdDefine(ASMDEFSettings.YandexAds.YandexDefine, ASMDEFSettings.YabbiAds.YabbiDefine, ASMDEFSettings.MyTargetAds.MyTargetDefine);
 
             if (GUILayout.Button("Remove YANDEX define"))
                 TryRemoveAdDefine(ASMDEFSettings.YandexAds.YandexDefine);
+
+            GUILayout.Space(50);
+
+            GUILayout.Label("Create new ASMDEF files for VK / MYTARGET", centeredStyle);
+
+            if (GUILayout.Button("Create VK ASMDEFs"))
+                CreateMyTargetASMDEFs();
+
+            if (GUILayout.Button("Edit VK ASMDEFs"))
+                EditMyTargetASMDEFs();
+
+            if (GUILayout.Button("Try add VK ASMDEF to ADS plugin"))
+                TryAddASMDEFs(AdvertisementSDK.MyTargetSDK);
+
+            if (GUILayout.Button("Try remove VK ASMDEF from ADS plugin"))
+                TryRemoveASMDEFs(AdvertisementSDK.MyTargetSDK);
+
+            if (GUILayout.Button("Add VK define"))
+                TryAddAdDefine(ASMDEFSettings.MyTargetAds.MyTargetDefine, ASMDEFSettings.YabbiAds.YabbiDefine, ASMDEFSettings.YandexAds.YandexDefine);
+
+            if (GUILayout.Button("Remove VK define"))
+                TryRemoveAdDefine(ASMDEFSettings.MyTargetAds.MyTargetDefine);
 
             GUILayout.Space(50);
 
@@ -86,6 +108,12 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
         {
             CreateASMDEF(ASMDEFSettings.YandexAds.YandexSDK, ASMDEFSettings.YandexAds.FilePathYandexSDK);
             CreateASMDEF(ASMDEFSettings.YandexAds.YandexSDKEditor, ASMDEFSettings.YandexAds.FilePathYandexSDKEditor);
+        }
+
+        private void CreateMyTargetASMDEFs()
+        {
+            CreateASMDEF(ASMDEFSettings.MyTargetAds.MyTargetSDK, ASMDEFSettings.MyTargetAds.FilePathMyTargetSDK);
+            CreateASMDEF(ASMDEFSettings.MyTargetAds.MyTargetSDKEditor, ASMDEFSettings.MyTargetAds.FilePathMyTargetSDKEditor);
         }
 
         private void CreateASMDEF(string assemblyName, string filePath)
@@ -125,6 +153,12 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
             EditASMDEF(ASMDEFSettings.YandexAds.FilePathYandexSDKEditor, new string[] { GetAsmdefGuid(ASMDEFSettings.YandexAds.FilePathYandexSDK) }, new string[] { }, new string[] { ASMDEFSettings.ExcludePlatforms.Editor });
         }
 
+        private void EditMyTargetASMDEFs()
+        {
+            EditASMDEF(ASMDEFSettings.MyTargetAds.FilePathMyTargetSDK, new string[] { "UnityEngine.UI" }, new string[] { }, new string[] { });
+            EditASMDEF(ASMDEFSettings.MyTargetAds.FilePathMyTargetSDKEditor, new string[] { GetAsmdefGuid(ASMDEFSettings.MyTargetAds.FilePathMyTargetSDK) }, new string[] { }, new string[] { ASMDEFSettings.ExcludePlatforms.Editor });
+        }
+
         private void EditASMDEF(string filePath, string[] references, string[] excludePlatforms, string[] includePlatforms)
         {
             string jsonContent = File.ReadAllText(filePath);
@@ -155,14 +189,18 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
                 string jsonContent = File.ReadAllText(packagesPath);
                 asmdefObject = JsonUtility.FromJson<AssemblyDefinition>(jsonContent);
 
-                if (advertisementSDK == AdvertisementSDK.YabbiSDK)
+                switch (advertisementSDK)
                 {
-                    TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathSspnetSDK, ref needSave);
-                    TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathYabbiSDK, ref needSave);
-                }
-                else
-                {
-                    TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YandexAds.FilePathYandexSDK, ref needSave);
+                    case AdvertisementSDK.YabbiSDK:
+                        TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathSspnetSDK, ref needSave);
+                        TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathYabbiSDK, ref needSave);
+                        break;
+                    case AdvertisementSDK.YandexSDK:
+                        TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.YandexAds.FilePathYandexSDK, ref needSave);
+                        break;
+                    case AdvertisementSDK.MyTargetSDK:
+                        TryAddASMDEF(ref asmdefObject.references, ASMDEFSettings.MyTargetAds.FilePathMyTargetSDK, ref needSave);
+                        break;
                 }
             }
             else
@@ -190,14 +228,18 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
                 string jsonContent = File.ReadAllText(packagesPath);
                 asmdefObject = JsonUtility.FromJson<AssemblyDefinition>(jsonContent);
 
-                if (advertisementSDK == AdvertisementSDK.YabbiSDK)
+                switch (advertisementSDK)
                 {
-                    TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathSspnetSDK, ref needSave);
-                    TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathYabbiSDK, ref needSave);
-                }
-                else
-                {
-                    TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YandexAds.FilePathYandexSDK, ref needSave);
+                    case AdvertisementSDK.YabbiSDK:
+                        TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathSspnetSDK, ref needSave);
+                        TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YabbiAds.FilePathYabbiSDK, ref needSave);
+                        break;
+                    case AdvertisementSDK.YandexSDK:
+                        TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.YandexAds.FilePathYandexSDK, ref needSave);
+                        break;
+                    case AdvertisementSDK.MyTargetSDK:
+                        TryRemoveASMDEF(ref asmdefObject.references, ASMDEFSettings.MyTargetAds.FilePathMyTargetSDK, ref needSave);
+                        break;
                 }
             }
             else
@@ -378,17 +420,18 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
                 Debug.LogError($"ASMDEF from App Tracking Transparency API was not found, check if the plugin for iOS is installed. If not - install iOS 14 Advertising Support from package manager.");
         }
 
-        private void TryAddAdDefine(string sdkLabel, string deletingSdk)
+        private void TryAddAdDefine(string sdkLabel, params string[] deletingSdks)
         {
-            TryRemoveAdDefine(deletingSdk);
+            foreach (string deletingSdk in deletingSdks)
+                TryRemoveAdDefine(deletingSdk);
 
             string currentSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));
+            var symbols = currentSymbols.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
 
-            if (currentSymbols.Contains(sdkLabel) == false)
+            if (symbols.Contains(sdkLabel) == false)
             {
-                string newSymbols = currentSymbols + ";" + sdkLabel;
-
-                PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget), newSymbols);
+                symbols.Add(sdkLabel);
+                PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget), string.Join(";", symbols));
             }
             else
             {
@@ -399,23 +442,15 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
         private void TryRemoveAdDefine(string sdkLabel)
         {
             string currentSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));
-            string newSymbols;
+            var symbols = currentSymbols.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
 
-            if (currentSymbols.StartsWith($"{sdkLabel}"))
-            {
-                newSymbols = currentSymbols.Substring($"{sdkLabel};".Length);
-            }
-            else if (currentSymbols.Contains(sdkLabel))
-            {
-                newSymbols = currentSymbols.Replace($";{sdkLabel}", "");
-            }
-            else
+            if (symbols.Remove(sdkLabel) == false)
             {
                 Debug.Log($"Define not contains: {sdkLabel}.");
                 return;
             }
 
-            PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget), newSymbols);
+            PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget), string.Join(";", symbols));
         }
     }
 
@@ -439,6 +474,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
     public enum AdvertisementSDK
     {
         YabbiSDK,
-        YandexSDK
+        YandexSDK,
+        MyTargetSDK
     }
 }

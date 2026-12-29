@@ -27,6 +27,15 @@ namespace KinDzaDzaGames.AdvertisementPlugin.EditorScripts
             public const string FilePathYandexSDKEditor = "Assets/YandexMobileAds/Editor/YandexSDK.EditorScripts.asmdef";
         }
 
+        public class MyTargetAds
+        {
+            public const string MyTargetDefine = "VK_AD";
+            public const string MyTargetSDK = "Mycom.Target.Unity";
+            public const string MyTargetSDKEditor = "Mycom.Target.Unity.Editor";
+            public const string FilePathMyTargetSDK = "Assets/Mycom.Target.Unity/Mycom.Target.Unity.asmdef";
+            public const string FilePathMyTargetSDKEditor = "Assets/Mycom.Target.Unity/Editor/Mycom.Target.Unity.Editor.asmdef";
+        }
+
         public class ExcludePlatforms
         {
             public const string Android = "Android";

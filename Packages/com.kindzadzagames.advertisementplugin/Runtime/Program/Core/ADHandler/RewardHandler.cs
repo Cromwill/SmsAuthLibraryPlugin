@@ -8,6 +8,8 @@ using SspnetSDK.Unfiled;
 #elif YANDEX_AD
 using YandexMobileAds;
 using YandexMobileAds.Base;
+#elif VK_AD
+using Mycom.Target.Unity.Ads;
 #endif
 
 namespace KinDzaDzaGames.AdvertisementPlugin
@@ -34,6 +36,9 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #if YANDEX_AD
         private RewardedAdLoader _rewardedAdLoader;
         private RewardedAd _rewardedAd;
+#elif VK_AD
+        private RewardedAd _rewardedAd;
+        private bool _rewardedAdLoaded;
 #endif
 
         public RewardHandler(AdvertisingConfigs advertisingConfigs, RewardSettings rewardSettings)
@@ -44,7 +49,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _rewardsMaxCount = rewardSettings.RewardCount;
             _rewardsCount = PlayerPrefs.GetInt(ViewedAds, 0);
 
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: reward handler inited.");
 # elif YABBI_AD
             Yabbi.SetRewardedCallbacks(this);
@@ -130,22 +135,26 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         protected override string GetPlacementName()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return AdvertisingSettings.EditorTest.Test;
 #elif YABBI_AD
             return _advertisingConfigs.RewardedUnitID;
 #elif YANDEX_AD
+            return _advertisingConfigs.RewardedUnitID;
+#elif VK_AD
             return _advertisingConfigs.RewardedUnitID;
 #endif
         }
 
         protected override bool CanLoadAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.CanLoadAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
+            return _rewardedAd == null;
+#elif VK_AD
             return _rewardedAd == null;
 #endif
         }
@@ -156,23 +165,35 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             Yabbi.LoadAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
             _rewardedAdLoader.LoadAd(CreateAdRequest(GetPlacementName()));
+#elif VK_AD
+            _rewardedAd = new RewardedAd(GetSlotId());
+            _rewardedAd.AdLoadCompleted += HandleAdLoaded;
+            _rewardedAd.AdLoadFailed += HandleAdFailedToLoad;
+            _rewardedAd.AdClicked += HandleAdClicked;
+            _rewardedAd.AdDisplayed += HandleAdDisplayed;
+            _rewardedAd.AdFailedToShow += HandleAdFailedToShow;
+            _rewardedAd.AdDismissed += HandleAdDismissed;
+            _rewardedAd.AdRewarded += HandleRewarded;
+            _rewardedAd.Load();
 #endif
         }
 
         protected override bool AdIsLoaded()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.IsAdLoaded(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
             return _rewardedAd != null;
+#elif VK_AD
+            return _rewardedAdLoaded;
 #endif
         }
 
         protected override void ShowAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             ApplyReward();
             CancelReward();
 #elif YABBI_AD
@@ -185,6 +206,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _rewardedAd.OnAdDismissed += HandleAdDismissed;
             _rewardedAd.OnRewarded += HandleRewarded;
 
+            _rewardedAd.Show();
+#elif VK_AD
             _rewardedAd.Show();
 #endif
         }
@@ -205,6 +228,21 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _rewardedAd.Destroy();
                 _rewardedAd = null;
             }
+#elif VK_AD
+            if (_rewardedAd != null)
+            {
+                _rewardedAd.AdLoadCompleted -= HandleAdLoaded;
+                _rewardedAd.AdLoadFailed -= HandleAdFailedToLoad;
+                _rewardedAd.AdClicked -= HandleAdClicked;
+                _rewardedAd.AdDisplayed -= HandleAdDisplayed;
+                _rewardedAd.AdFailedToShow -= HandleAdFailedToShow;
+                _rewardedAd.AdDismissed -= HandleAdDismissed;
+                _rewardedAd.AdRewarded -= HandleRewarded;
+                _rewardedAd.Dispose();
+                _rewardedAd = null;
+            }
+
+            _rewardedAdLoaded = false;
 #endif
         }
 
@@ -278,6 +316,53 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         private void HandleAdDismissed(object sender, EventArgs args)
         {
+            DestroyAd();
+            CancelReward();
+        }
+#endif
+        #endregion
+
+        #region VK_AD
+#if VK_AD
+        private void HandleAdLoaded(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsLoadSuccess(AdvertisementAnalyticsService.AdsType.Reward);
+            _rewardedAdLoaded = true;
+            _preRewardAction?.Invoke();
+        }
+
+        private void HandleAdFailedToLoad(object sender, ErrorEventArgs args)
+        {
+            Debug.LogWarning($"Advertisement Plugin: VK / myTarget rewarded load failed ({args.Code}): {args.Message}");
+            AdvertisementAnalyticsService.SendAdsLoadFailed(AdvertisementAnalyticsService.AdsType.Reward);
+            DestroyAd();
+            CancelReward();
+        }
+
+        private void HandleAdClicked(object sender, EventArgs args) { }
+
+        private void HandleAdDisplayed(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsShowSuccess(AdvertisementAnalyticsService.AdsType.Reward);
+            _AdShown = true;
+        }
+
+        private void HandleAdFailedToShow(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsShowFailed(AdvertisementAnalyticsService.AdsType.Reward);
+            DestroyAd();
+            CancelReward();
+        }
+
+        private void HandleRewarded(object sender, RewardEventArgs args)
+        {
+            AdvertisementAnalyticsService.SendUserRewarded(AdvertisementAnalyticsService.AdsType.Reward);
+            ApplyReward();
+        }
+
+        private void HandleAdDismissed(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsClosed(AdvertisementAnalyticsService.AdsType.Reward);
             DestroyAd();
             CancelReward();
         }

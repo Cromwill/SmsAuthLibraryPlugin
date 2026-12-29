@@ -18,6 +18,8 @@ using YandexMobileAds;
 #if UNITY_IOS
 using Unity.Advertisement.IosSupport;
 #endif
+#elif VK_AD
+using Mycom.Target.Unity.Common;
 #endif
 
 namespace KinDzaDzaGames.AdvertisementPlugin
@@ -32,7 +34,11 @@ namespace KinDzaDzaGames.AdvertisementPlugin
         private const string YandexAgreement = nameof(YandexAgreement);
         private const int HasAccepted = 1;
         private const int NotAccepted = 0;
-        private const string YandexPP = "https://yandex.ru/legal/confidential/ru/";
+#if VK_AD
+        private const string AdsPrivacyPolicy = "https://vk.com/privacy";
+#else
+        private const string AdsPrivacyPolicy = "https://yandex.ru/legal/confidential/ru/";
+#endif
 #if YABBI_AD
         private ConsentManager _consentManager;
 #endif
@@ -111,6 +117,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
 #if YANDEX_AD
             MobileAds.SetAgeRestrictedUser(true);
+#elif VK_AD
+            MyTargetPrivacy.UserAgeRestricted = true;
 #endif
             if (AgreementAccepted)
             {
@@ -120,9 +128,11 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 bool approval = PlayerPrefs.GetInt(YandexAgreement) == HasAccepted;
 #endif
 
-                Debug.Log($"Advertisement Plugin: YANDEX pp = {approval}.");
+                Debug.Log($"Advertisement Plugin: advertisement privacy consent = {approval}.");
 #if YANDEX_AD
                 MobileAds.SetUserConsent(approval);
+#elif VK_AD
+                MyTargetPrivacy.UserConsent = approval;
 #endif
             }
             else
@@ -134,7 +144,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
                 _appLabelText.text = Application.productName;
                 _appPrivacyPolicy.Initialize("appPrivacyPolicy", appPrivacyPolicy);
-                _yandexPrivacyPolicy.Initialize("yandexPrivacyPolicy", YandexPP);
+                _yandexPrivacyPolicy.Initialize("yandexPrivacyPolicy", AdsPrivacyPolicy);
 
 #if UNITY_IOS && YANDEX_AD
                 _agreeButton.gameObject.SetActive(false);
@@ -161,7 +171,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         public void Dispose()
         {
-#if YANDEX_AD || UNITY_EDITOR
+#if YANDEX_AD || VK_AD || UNITY_EDITOR
             if (AgreementAccepted)
                 return;
 
@@ -199,6 +209,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             PlayerPrefs.SetInt(YandexAgreement, NotAccepted);
 #if YANDEX_AD
                 MobileAds.SetUserConsent(false);
+#elif VK_AD
+                MyTargetPrivacy.UserConsent = false;
 #endif
             CloseConcern();
         }
@@ -208,6 +220,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             PlayerPrefs.SetInt(YandexAgreement, HasAccepted);
 #if YANDEX_AD
                 MobileAds.SetUserConsent(true);
+#elif VK_AD
+                MyTargetPrivacy.UserConsent = true;
 #endif
             CloseConcern();
         }

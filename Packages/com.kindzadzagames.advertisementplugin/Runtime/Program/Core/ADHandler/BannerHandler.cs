@@ -11,6 +11,8 @@ using SspnetSDK.Unfiled;
 #elif YANDEX_AD
 using YandexMobileAds;
 using YandexMobileAds.Base;
+#elif VK_AD
+using Mycom.Target.Unity.Ads;
 #endif
 
 namespace KinDzaDzaGames.AdvertisementPlugin
@@ -47,6 +49,8 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #if YANDEX_AD
         private Banner _banner;
         private BannerAdSize _bannerSize;
+#elif VK_AD
+        private MyTargetView _banner;
 #endif
 
         public bool BannerShown => _bannerShown;
@@ -64,7 +68,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _bannerCloseButtonVisibility = bannerCloseButtonVisibility;
             _placeOnScreen = bannerPlace;
 
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: banner handler inited.");
 #elif YABBI_AD
             Yabbi.SetBannerCallbacks(this);
@@ -195,8 +199,13 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _reloadCoroutine = null;
             }
 
+#if VK_AD
+            if (_banner != null)
+                DestroyAd();
+#else
             if (AdIsLoaded())
                 DestroyAd();
+#endif
         }
 
         private IEnumerator WaitDisplayPermission()
@@ -249,20 +258,32 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #endif
 
             _displayBannerCoroutine = null;
+#elif VK_AD
+            while (_adBlockers.Any(b => b.BannerDisplayBlocked == true))
+                yield return new WaitForSeconds(CheckBlockedDelay);
+
+            _adBlockers.Clear();
+            _bannerSuspended = false;
+            _bannerHidden = false;
+
+            LoadAd();
+            _displayBannerCoroutine = null;
 #endif
         }
 
         private
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
         PlaceOnScreen
 #elif YABBI_AD
         int
 #elif YANDEX_AD
         AdPosition
+#elif VK_AD
+        Vector2
 #endif
         DeterminePosition() => _placeOnScreen switch
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             PlaceOnScreen.TopCenter => PlaceOnScreen.TopCenter,
             _ => PlaceOnScreen.BottomCenter,
 #elif YABBI_AD
@@ -286,17 +307,34 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 PlaceOnScreen.BottomLeft => AdPosition.BottomLeft,
                 PlaceOnScreen.BottomRight => AdPosition.BottomRight,
                 _ => AdPosition.BottomCenter,*/
+#elif VK_AD
+            PlaceOnScreen.TopLeft => GetMyTargetPosition(MyTargetHorizontalAlignment.Left, MyTargetVerticalAlignment.Top),
+            PlaceOnScreen.TopCenter => GetMyTargetPosition(MyTargetHorizontalAlignment.Center, MyTargetVerticalAlignment.Top),
+            PlaceOnScreen.TopRight => GetMyTargetPosition(MyTargetHorizontalAlignment.Right, MyTargetVerticalAlignment.Top),
+            PlaceOnScreen.CenterLeft => GetMyTargetPosition(MyTargetHorizontalAlignment.Left, MyTargetVerticalAlignment.Center),
+            PlaceOnScreen.Center => GetMyTargetPosition(MyTargetHorizontalAlignment.Center, MyTargetVerticalAlignment.Center),
+            PlaceOnScreen.CenterRight => GetMyTargetPosition(MyTargetHorizontalAlignment.Right, MyTargetVerticalAlignment.Center),
+            PlaceOnScreen.BottomLeft => GetMyTargetPosition(MyTargetHorizontalAlignment.Left, MyTargetVerticalAlignment.Bottom),
+            PlaceOnScreen.BottomRight => GetMyTargetPosition(MyTargetHorizontalAlignment.Right, MyTargetVerticalAlignment.Bottom),
+            _ => GetMyTargetPosition(MyTargetHorizontalAlignment.Center, MyTargetVerticalAlignment.Bottom),
 #endif
         };
 
         private void SetBannerSettings()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             Debug.Log("Advertisement Plugin: banner settings setted.");
 #elif YABBI_AD
             Yabbi.SetBannerCustomSettings(new BannerSettings().SetRefreshIntervalSeconds(_switchADTime).SetShowCloseButton(_bannerCloseButtonVisibility).SetBannerPosition(DeterminePosition()));
 #elif YANDEX_AD
             _bannerSize = BannerAdSize.InlineSize(BannerWidth, BannerHeight);
+#elif VK_AD
+            if (_banner != null)
+            {
+                Vector2 position = DeterminePosition();
+                _banner.X = position.x;
+                _banner.Y = position.y;
+            }
 #endif
         }
 
@@ -316,22 +354,26 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         protected override string GetPlacementName()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return AdvertisingSettings.EditorTest.Test;
 #elif YABBI_AD
             return _advertisingConfigs.BannerUnitID;
 #elif YANDEX_AD
+            return _advertisingConfigs.BannerUnitID;
+#elif VK_AD
             return _advertisingConfigs.BannerUnitID;
 #endif
         }
 
         protected override bool CanLoadAd()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.CanLoadAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
+            return _banner == null;
+#elif VK_AD
             return _banner == null;
 #endif
         }
@@ -351,16 +393,30 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             _banner.OnImpression += HandleImpression;
 
             _banner.LoadAd(CreateAdRequest());
+#elif VK_AD
+            _banner = new MyTargetView(GetSlotId(), MyTargetView.AdSize.Size320x50);
+            Vector2 position = DeterminePosition();
+            _banner.X = position.x;
+            _banner.Y = position.y;
+
+            _banner.AdLoadCompleted += HandleAdLoaded;
+            _banner.AdLoadFailed += HandleAdFailedToLoad;
+            _banner.AdClicked += HandleAdClicked;
+            _banner.AdShown += HandleAdShown;
+
+            _banner.Load();
 #endif
         }
 
         protected override bool AdIsLoaded()
         {
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             return true;
 #elif YABBI_AD
             return Yabbi.IsAdLoaded(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
+            return _bannerLoaded;
+#elif VK_AD
             return _bannerLoaded;
 #endif
         }
@@ -371,6 +427,11 @@ namespace KinDzaDzaGames.AdvertisementPlugin
             Yabbi.ShowAd(GetAdType(), GetPlacementName());
 #elif YANDEX_AD
            _banner.Show();
+#elif VK_AD
+            if (_cannotShow)
+                DropAd();
+            else
+                _banner.Start();
 #endif
         }
 
@@ -388,6 +449,17 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _banner.OnAdClicked -= HandleAdClicked;
                 _banner.OnImpression -= HandleImpression;
                 _banner.Destroy();
+                _banner = null;
+                _bannerLoaded = false;
+            }
+#elif VK_AD
+            if (_banner != null)
+            {
+                _banner.AdLoadCompleted -= HandleAdLoaded;
+                _banner.AdLoadFailed -= HandleAdFailedToLoad;
+                _banner.AdClicked -= HandleAdClicked;
+                _banner.AdShown -= HandleAdShown;
+                _banner.Dispose();
                 _banner = null;
                 _bannerLoaded = false;
             }
@@ -470,6 +542,79 @@ namespace KinDzaDzaGames.AdvertisementPlugin
                 _bannerShown = true;
                 BannerDisplayed?.Invoke();
             }
+        }
+#endif
+        #endregion
+
+        #region VK_AD
+#if VK_AD
+        private enum MyTargetHorizontalAlignment
+        {
+            Left,
+            Center,
+            Right
+        }
+
+        private enum MyTargetVerticalAlignment
+        {
+            Top,
+            Center,
+            Bottom
+        }
+
+        private static Vector2 GetMyTargetPosition(MyTargetHorizontalAlignment horizontalAlignment, MyTargetVerticalAlignment verticalAlignment)
+        {
+            const float referenceDpi = 160f;
+            float dpi = Screen.dpi > 0 ? Screen.dpi : referenceDpi;
+            float width = Screen.width * referenceDpi / dpi;
+            float height = Screen.height * referenceDpi / dpi;
+
+            float x = horizontalAlignment switch
+            {
+                MyTargetHorizontalAlignment.Center => (width - BannerWidth) * 0.5f,
+                MyTargetHorizontalAlignment.Right => width - BannerWidth,
+                _ => 0f
+            };
+
+            float y = verticalAlignment switch
+            {
+                MyTargetVerticalAlignment.Center => (height - BannerHeight) * 0.5f,
+                MyTargetVerticalAlignment.Bottom => height - BannerHeight,
+                _ => 0f
+            };
+
+            return new Vector2(Mathf.Max(0f, x), Mathf.Max(0f, y));
+        }
+
+        private void HandleAdLoaded(object sender, EventArgs args)
+        {
+            AdvertisementAnalyticsService.SendAdsLoadSuccess(AdvertisementAnalyticsService.AdsType.Banner);
+            _bannerLoaded = true;
+            ShowAd();
+        }
+
+        private void HandleAdFailedToLoad(object sender, ErrorEventArgs args)
+        {
+            Debug.LogWarning($"Advertisement Plugin: VK / myTarget banner load failed ({args.Code}): {args.Message}");
+            AdvertisementAnalyticsService.SendAdsLoadFailed(AdvertisementAnalyticsService.AdsType.Banner);
+            DestroyAd();
+            _reloadCoroutine ??= _coroutine.StartCoroutine(ReloadAd());
+        }
+
+        private void HandleAdClicked(object sender, EventArgs args) { }
+
+        private void HandleAdShown(object sender, EventArgs args)
+        {
+            if (_cannotShow)
+            {
+                DropAd();
+                return;
+            }
+
+            AdvertisementAnalyticsService.SendAdsShowSuccess(AdvertisementAnalyticsService.AdsType.Banner);
+            AdvertisementAnalyticsService.SendAdsImpression(AdvertisementAnalyticsService.AdsType.Banner);
+            _bannerShown = true;
+            BannerDisplayed?.Invoke();
         }
 #endif
         #endregion

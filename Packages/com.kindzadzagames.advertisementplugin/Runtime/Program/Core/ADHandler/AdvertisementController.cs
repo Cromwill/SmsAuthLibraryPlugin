@@ -12,6 +12,8 @@ using YabbiSDK.ConsentManagerSDK.Api;
 using SspnetSDK.ConsentManagerSDK.Unfiled;
 #elif YANDEX_AD
 using YandexMobileAds;
+#elif VK_AD
+using Mycom.Target.Unity.Common;
 #endif
 
 namespace KinDzaDzaGames.AdvertisementPlugin
@@ -65,7 +67,7 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
             DontDestroyOnLoad(this);
 
-#if YABBI_AD == false && YANDEX_AD == false
+#if YABBI_AD == false && YANDEX_AD == false && VK_AD == false
             _userConsentScreen.Construct(advertisingConfigs.AppPrivacyPolicyURL, this);
             OnInitializeSuccess();
 #elif YABBI_AD
@@ -74,6 +76,14 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 #elif YANDEX_AD
             Debug.Log("Advertisement Plugin: start YANDEX service.");
             _userConsentScreen.Construct(advertisingConfigs.AppPrivacyPolicyURL, this);
+            OnInitializeSuccess();
+#elif VK_AD
+            Debug.Log("Advertisement Plugin: start VK / myTarget service.");
+            _userConsentScreen.Construct(advertisingConfigs.AppPrivacyPolicyURL, this);
+#if BUILD_DEBUG
+            MyTargetManager.DebugMode = true;
+#endif
+            MyTargetManager.InitSdk();
             OnInitializeSuccess();
 #endif
         }
@@ -95,13 +105,13 @@ namespace KinDzaDzaGames.AdvertisementPlugin
 
         private void OnApplicationFocus(bool focus)
         {
-#if YABBI_AD
+#if YABBI_AD || VK_AD
             if (Initialized)
             {
                 _interstitialHandler.ChangeFocusState(focus);
                 _rewardHandler.ChangeFocusState(focus);
 
-#if UNITY_ANDROID
+#if YABBI_AD && UNITY_ANDROID
                 if (_userConsentScreen.AgreementAccepted && focus && _userConsentScreen.AgreementClosed == false)
                     _userConsentScreen.CloseConcernScreen();
 #endif
